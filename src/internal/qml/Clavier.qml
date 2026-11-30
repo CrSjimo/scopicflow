@@ -246,7 +246,7 @@ FocusScope {
                 // Mouse entered the MouseArea, update hovered index
                 let p = mapToItem(clavier, mouseX, mouseY)
                 let index = helper.getIndexFromPoint(p)
-                updateHoveredIndex(index)
+                updateHoveredIndex(clavier.contains(p) ? index : -1)
             }
 
             onExited: () => {
@@ -257,7 +257,7 @@ FocusScope {
                 let p = mapToItem(clavier, mouse.x, mouse.y)
                 let index = helper.getIndexFromPoint(p)
                 
-                updateHoveredIndex(index)
+                updateHoveredIndex(clavier.contains(p) ? index : -1)
                 
                 // Update pressed index if mouse is pressed
                 if (pressed) {

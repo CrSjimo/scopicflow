@@ -785,14 +785,14 @@ namespace sflow {
 
         auto &connections = recordConnections[model];
         connections.reserve(9);
-        connections.append(QObject::connect(model, &NoteViewModel::positionChanged, q, [this, model] { updateRecord(model, true, true); }));
-        connections.append(QObject::connect(model, &NoteViewModel::lengthChanged, q, [this, model] { updateRecord(model, true, true); }));
-        connections.append(QObject::connect(model, &NoteViewModel::keyChanged, q, [this, model] { updateRecord(model, true, true); }));
-        connections.append(QObject::connect(model, &NoteViewModel::lyricChanged, q, [this, model] { updateRecord(model, false, false); }));
-        connections.append(QObject::connect(model, &NoteViewModel::additionalTextChanged, q, [this, model] { updateRecord(model, true, false); }));
-        connections.append(QObject::connect(model, &NoteViewModel::additionalTextHighlightedChanged, q, [this, model] { updateRecord(model, false, false); }));
-        connections.append(QObject::connect(model, &NoteViewModel::selectedChanged, q, [this, model] { updateRecord(model, false, false); }));
-        connections.append(QObject::connect(model, &NoteViewModel::overlappedChanged, q, [this, model] { updateRecord(model, false, false); }));
+        connections.append(QObject::connect(model, &NoteViewModel::positionChanged, q, [this, model] { updateRecord(model, true); }));
+        connections.append(QObject::connect(model, &NoteViewModel::lengthChanged, q, [this, model] { updateRecord(model, true); }));
+        connections.append(QObject::connect(model, &NoteViewModel::keyChanged, q, [this, model] { updateRecord(model, true); }));
+        connections.append(QObject::connect(model, &NoteViewModel::lyricChanged, q, [this, model] { updateRecord(model, false); }));
+        connections.append(QObject::connect(model, &NoteViewModel::additionalTextChanged, q, [this, model] { updateRecord(model, true); }));
+        connections.append(QObject::connect(model, &NoteViewModel::additionalTextHighlightedChanged, q, [this, model] { updateRecord(model, false); }));
+        connections.append(QObject::connect(model, &NoteViewModel::selectedChanged, q, [this, model] { updateRecord(model, false); }));
+        connections.append(QObject::connect(model, &NoteViewModel::overlappedChanged, q, [this, model] { updateRecord(model, false); }));
         connections.append(QObject::connect(model, &QObject::destroyed, q, [this, model] { detachItem(model); }));
 
         if (resettingSequence)
@@ -844,7 +844,7 @@ namespace sflow {
         q->update();
     }
 
-    void NoteEditLayerQuickItemPrivate::updateRecord(NoteViewModel *model, bool geometryChanged, bool selectorGeometryChanged) {
+    void NoteEditLayerQuickItemPrivate::updateRecord(NoteViewModel *model, bool geometryChanged) {
         Q_Q(NoteEditLayerQuickItem);
         auto it = records.find(model);
         if (it == records.end() || !model)
@@ -867,9 +867,8 @@ namespace sflow {
         if (indexChanged) {
             removeFromIndex(oldRecord);
             insertIntoIndex(record);
-        }
-        if (selectorGeometryChanged && indexChanged)
             updateSelectorRegistration(model);
+        }
 
         const bool wasResident = residentItems.contains(model);
         const bool shouldBeResident = active && residentRangeValid

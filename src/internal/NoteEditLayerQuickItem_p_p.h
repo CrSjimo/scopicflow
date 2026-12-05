@@ -57,7 +57,7 @@ namespace sflow {
         void attachItem(NoteViewModel *model);
         void detachItem(NoteViewModel *model);
         void detachAllItems();
-        void updateRecord(NoteViewModel *model, bool geometryChanged, bool selectorGeometryChanged);
+        void updateRecord(NoteViewModel *model, bool geometryChanged);
 
         void insertIntoIndex(const NoteEditLayerRecord &record);
         void removeFromIndex(const NoteEditLayerRecord &record);

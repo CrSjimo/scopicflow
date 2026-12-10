@@ -135,10 +135,10 @@ FocusScope {
                         property bool showCentText: false
                         color: {
                             if (keyItem.pressed) {
-                                return Theme.foregroundPressedColorChange.apply(Theme.foregroundPrimaryColor)
+                                return Theme.foregroundPressedColorChange.apply(Theme.foregroundOnAccentPrimaryColor)
                             }
                             if (keyItem.hovered) {
-                                return Theme.foregroundHoveredColorChange.apply(Theme.foregroundPrimaryColor)
+                                return Theme.foregroundHoveredColorChange.apply(Theme.foregroundOnAccentPrimaryColor)
                             }
                             return inactiveColor
                         }

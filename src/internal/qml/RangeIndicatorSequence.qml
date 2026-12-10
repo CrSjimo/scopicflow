@@ -159,8 +159,8 @@ FocusScope {
                     width: (rangeIndicatorViewModel?.length ?? 0) * pixelDensity
                     height: rangeIndicatorSequence.height
                     visible: SequenceSlicerLoader.inRange
-                    color: Theme.controlColor(
-                        rangeIndicatorViewModel?.type ?? SVS.CT_Normal)
+                    readonly property int controlType: rangeIndicatorViewModel?.type ?? SVS.CT_Normal
+                    color: Theme.controlColor(controlType)
                     border.color: Theme.borderColor
 
                     RowLayout {
@@ -181,7 +181,7 @@ FocusScope {
                             rightPadding: 4
                             text: rangeIndicatorDelegate.rangeIndicatorViewModel?.content ?? ""
                             font: Theme.font
-                            color: Theme.foregroundPrimaryColor
+                            color: Theme.foregroundColor(SVS.FL_Primary, rangeIndicatorDelegate.controlType !== SVS.CT_Normal)
                             elide: Text.ElideRight
                         }
                     }

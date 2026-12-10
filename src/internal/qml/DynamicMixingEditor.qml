@@ -49,7 +49,7 @@ FocusScope {
         anchorLineColor: Theme.foregroundSecondaryColor
         selectedAnchorLineColor: Theme.accentColor
         handleColor: Theme.accentColor
-        selectedHandleBorderColor: Theme.foregroundPrimaryColor
+        selectedHandleBorderColor: Theme.foregroundOnAccentPrimaryColor
     }
 
     RubberBandRectangle {

@@ -289,7 +289,7 @@ FocusScope {
                     selectedFillColor: SFPalette.noteSelectedColorChange.apply(canvasContainer.noteFillColor)
                     selectedBorderColor: Theme.foregroundPrimaryColor
                     overlappedBorderColor: (noteEditLayer.noteEditLayerInteractionController?.warnOfOverlappingNotes ?? true) ? Theme.warningColor : "transparent"
-                    textColor: Theme.foregroundPrimaryColor
+                    textColor: Theme.foregroundOnAccentPrimaryColor
                     additionalTextColor: Theme.foregroundSecondaryColor
                     highlightedAdditionalTextColor: canvasContainer.noteFillColor
                     font: Theme.font

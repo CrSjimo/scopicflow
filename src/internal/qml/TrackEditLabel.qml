@@ -11,12 +11,16 @@ T.Control {
 
     property bool center: false
     property string editText: text
-    readonly property bool editing: popup.opened
+    readonly property bool editing: popup?.opened ?? false
     property bool elideText: false
     property var horizontalAlignment: undefined
     property string text: ""
     property QtObject validator: null
     property bool readOnly: false
+
+    readonly property real editLeftPadding: editLabel.center ? 8 : 4
+    readonly property real editRightPadding: editLabel.center ? 8 : 16
+    property T.Popup popup: null
 
     signal editingStarted()
     signal editingCommitted(text: string)
@@ -25,83 +29,88 @@ T.Control {
     function open() {
         if (editLabel.readOnly)
             return;
+        if (!popup)
+            popup = popupComponent.createObject(editLabel);
         popup.open();
         editingStarted()
     }
 
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
-    implicitWidth: labelText.implicitWidth + labelEdit.leftPadding + labelEdit.rightPadding
+    implicitWidth: labelText.implicitWidth + editLabel.editLeftPadding + editLabel.editRightPadding
 
     Text {
         id: labelText
 
         anchors.horizontalCenter: editLabel.center ? parent.horizontalCenter : undefined
         anchors.left: editLabel.center ? undefined : parent.left
-        anchors.leftMargin: labelEdit.leftPadding
+        anchors.leftMargin: editLabel.editLeftPadding
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.foregroundPrimaryColor
         elide: editLabel.elideText ? Text.ElideMiddle : Text.ElideNone
         horizontalAlignment: editLabel.center ? Text.AlignHCenter : undefined
         text: editLabel.text
         textFormat: editLabel.elideText ? Text.PlainText : Text.AutoText
-        visible: !labelEdit.visible
-        width: editLabel.elideText ? Math.max(0, editLabel.width - labelEdit.leftPadding - labelEdit.rightPadding) : undefined
+        visible: !(editLabel.popup?.visible ?? false)
+        width: editLabel.elideText ? Math.max(0, editLabel.width - editLabel.editLeftPadding - editLabel.editRightPadding) : undefined
         font: Theme.font
     }
-    Popup {
-        id: popup
+    Component {
+        id: popupComponent
+        Popup {
+            id: popup
 
-        height: parent.height
-        padding: 0
-        width: editLabel.elideText ? labelEdit.implicitWidth : parent.width
-        x: editLabel.center ? (parent.width - width) / 2 : 0
+            height: editLabel.height
+            padding: 0
+            width: editLabel.elideText ? labelEdit.implicitWidth : editLabel.width
+            x: editLabel.center ? (editLabel.width - width) / 2 : 0
 
-        background: Item {
-        }
-
-        onClosed: {
-            if (!labelEdit.escaped) {
-                editLabel.editingCommitted(labelEdit.text);
-            } else {
-                editLabel.editingAborted();
-            }
-            labelEdit.escaped = false;
-        }
-        onOpened: {
-            labelEdit.text = editLabel.editText;
-            labelEdit.forceActiveFocus();
-        }
-
-        TextField {
-            id: labelEdit
-
-            property bool escaped: false
-
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: editLabel.center ? parent.horizontalCenter : undefined
-            anchors.top: parent.top
-            bottomPadding: 0
-            horizontalAlignment: editLabel.center ? Text.AlignHCenter : undefined
-            leftPadding: editLabel.center ? 8 : 4
-            rightPadding: editLabel.center ? 8 : 16
-            text: editLabel.editText
-            topPadding: 0
-            validator: editLabel.validator
-
-            background: Rectangle {
-                border.color: Theme.accentColor
-                border.width: 1
-                color: Theme.textFieldColor
-                radius: 2
+            background: Item {
             }
 
-            Keys.onEscapePressed: {
-                escaped = true;
-                popup.close();
+            onClosed: {
+                if (!labelEdit.escaped) {
+                    editLabel.editingCommitted(labelEdit.text);
+                } else {
+                    editLabel.editingAborted();
+                }
+                labelEdit.escaped = false;
             }
-            Keys.onReturnPressed: {
-                popup.close();
+            onOpened: {
+                labelEdit.text = editLabel.editText;
+                labelEdit.forceActiveFocus();
+            }
+
+            TextField {
+                id: labelEdit
+
+                property bool escaped: false
+
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: editLabel.center ? parent.horizontalCenter : undefined
+                anchors.top: parent.top
+                bottomPadding: 0
+                horizontalAlignment: editLabel.center ? Text.AlignHCenter : undefined
+                leftPadding: editLabel.editLeftPadding
+                rightPadding: editLabel.editRightPadding
+                text: editLabel.editText
+                topPadding: 0
+                validator: editLabel.validator
+
+                background: Rectangle {
+                    border.color: Theme.accentColor
+                    border.width: 1
+                    color: Theme.textFieldColor
+                    radius: 2
+                }
+
+                Keys.onEscapePressed: {
+                    escaped = true;
+                    popup.close();
+                }
+                Keys.onReturnPressed: {
+                    popup.close();
+                }
             }
         }
     }

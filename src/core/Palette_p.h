@@ -11,8 +11,12 @@ namespace sflow {
 
     class PalettePrivate : public SVS::AttachedPropertyPropagatorProperties {
     public:
+        struct DefaultTag {};
         static Palette defaultPalette;
-        inline explicit PalettePrivate(Palette *palette) : SVS::AttachedPropertyPropagatorProperties(palette, defaultPalette.properties(), {
+        inline explicit PalettePrivate(Palette *palette)
+            : SVS::AttachedPropertyPropagatorProperties(palette, defaultPalette.properties()) {
+        }
+        inline PalettePrivate(Palette *palette, DefaultTag) : SVS::AttachedPropertyPropagatorProperties(palette, nullptr, {
             {"loopColor", QVariant::fromValue(QColor(0xcc7f00))},
 
             {"levelMeterColor", QVariant::fromValue(QColor(0x111112))},

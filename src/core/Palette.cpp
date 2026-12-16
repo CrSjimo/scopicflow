@@ -20,9 +20,8 @@ namespace sflow {
     }
     Palette::Palette(QObject *parent) : SVS::AttachedPropertyPropagator(parent), d(new PalettePrivate(this)) {
         initialize();
-        Palette::properties()->inheritAll();
     }
-    Palette::Palette(QPrivateSignal) : d(new PalettePrivate(this)) {
+    Palette::Palette(QPrivateSignal) : d(new PalettePrivate(this, PalettePrivate::DefaultTag{})) {
         initialize();
     }
     Palette::~Palette() = default;

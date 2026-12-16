@@ -324,41 +324,16 @@ Item {
             x: control.leftPadding + (control.availableWidth - width) / 2
             y: control.topPadding
 
-            Item {
+            MixerSliderScale {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 16
                 anchors.right: parent.left
                 anchors.rightMargin: 14
                 anchors.top: parent.top
                 anchors.topMargin: 16
-
-                Repeater {
-                    model: [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6, -8, -10, -12, -15, -18, -21, -24, -30, -36, -48, -96]
-
-                    delegate: Rectangle {
-                        readonly property bool major: [6, 0, -6, -12, -24, -96].indexOf(modelData) !== -1
-                        required property int modelData
-                        readonly property double position: (SVS.decibelsToPosition(6) - SVS.decibelsToPosition(modelData)) / (SVS.decibelsToPosition(6) - SVS.decibelsToPosition(-96))
-
-                        anchors.right: parent.right
-                        color: Theme.foregroundPrimaryColor
-                        height: 1
-                        opacity: major ? 1 : 0.5
-                        width: 4
-                        y: position * (control.availableHeight - 32)
-
-                        Text {
-                            anchors.right: parent.left
-                            anchors.rightMargin: 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: parent.color
-                            font.family: Theme.font.family
-                            font.pixelSize: 8
-                            text: parent.modelData === -96 ? "-∞" : parent.modelData
-                            visible: parent.major
-                        }
-                    }
-                }
+                width: 32
+                color: Theme.foregroundPrimaryColor
+                font: Theme.font
             }
         }
         handle: SliderHandle {

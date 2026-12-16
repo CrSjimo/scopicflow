@@ -34,19 +34,38 @@ FocusScope {
         readonly property list<double> realisticBottomMarginFactorList: [0, 0, -1/3, 0, -2/3, 0, 0, -3/7, 0, -4/7, 0, -5/7]
         readonly property double realisticRightMarginFactor: 1 - blackKeyLengthRatio
         readonly property double cursorPosition: clavier.clavierViewModel?.cursorPosition ?? -1
-        property Item currentCursorItem: null
-        onCursorPositionChanged: () => {
-            if (currentCursorItem) {
-                currentCursorItem.cursorActive = false
-            }
-            if (cursorPosition >= 0 && cursorPosition < 128) {
-                const cursorIndex = Math.max(0, Math.min(127, Math.round(cursorPosition)))
-                currentCursorItem = repeater.itemAt(cursorIndex)
-                currentCursorItem.cursorActive = true
-            } else {
-                currentCursorItem = null
-            }
+        readonly property int cursorIndex: cursorPosition >= 0 && cursorPosition < 128 ? Math.max(0, Math.min(127, Math.round(cursorPosition))) : -1
+        readonly property int labelStrategy: clavier.clavierInteractionController?.labelStrategy ?? ClavierInteractionController.LabelC
+        readonly property int accidentalType: clavier.clavierInteractionController?.accidentalType ?? 0
+        readonly property font labelFont: clavier.Theme.font
+        readonly property font accidentalFont: {
+            if (Qt.platform.os !== "windows")
+                return labelFont
+            return labelFont.pointSize > 0
+                ? Qt.font({
+                    family: "Segoe UI Symbol",
+                    pointSize: labelFont.pointSize,
+                    weight: labelFont.weight,
+                    italic: labelFont.italic
+                })
+                : Qt.font({
+                    family: "Segoe UI Symbol",
+                    pixelSize: labelFont.pixelSize > 0 ? labelFont.pixelSize : 12,
+                    weight: labelFont.weight,
+                    italic: labelFont.italic
+                })
         }
+        readonly property color pressedKeyColor: clavier.Theme.controlPressedColorChange.apply(clavier.Theme.accentColor)
+        readonly property color hoveredKeyColor: clavier.Theme.controlHoveredColorChange.apply(clavier.Theme.accentColor)
+        readonly property color pressedTextColor: clavier.Theme.foregroundPressedColorChange.apply(clavier.Theme.foregroundOnAccentPrimaryColor)
+        readonly property color hoveredTextColor: clavier.Theme.foregroundHoveredColorChange.apply(clavier.Theme.foregroundOnAccentPrimaryColor)
+        readonly property color borderColor: clavier.Theme.borderColor
+        readonly property int colorAnimationDuration: clavier.Theme.colorAnimationDuration
+        readonly property color blackKeyColor: clavier.SFPalette.blackKeyColor
+        readonly property color whiteKeyColor: clavier.SFPalette.whiteKeyColor
+        readonly property color blackKeyTextColor: clavier.SFPalette.blackKeyTextColor
+        readonly property color whiteKeyTextColor: clavier.SFPalette.whiteKeyTextColor
+        readonly property Item currentCursorItem: cursorIndex >= 0 ? repeater.itemAt(cursorIndex) : null
         function isBlackKey(key) {
             let indexInGroup = key % 12;
             return indexInGroup === 1 || indexInGroup === 3 || indexInGroup === 6 || indexInGroup === 8 || indexInGroup === 10;
@@ -76,6 +95,85 @@ FocusScope {
         }
     }
 
+    component PitchLabel: Item {
+        id: pitchLabel
+        property string text: ""
+        property color color: helper.whiteKeyTextColor
+        readonly property int accidentalPos: {
+            const flatPos = text.indexOf("\u266d")
+            return flatPos >= 0 ? flatPos : text.indexOf("\u266f")
+        }
+        readonly property bool splitAccidental: Qt.platform.os === "windows" && accidentalPos >= 0
+        implicitWidth: splitAccidental
+            ? prefixText.implicitWidth + accidentalText.implicitWidth + suffixText.implicitWidth
+            : prefixText.implicitWidth
+        implicitHeight: splitAccidental
+            ? Math.max(prefixText.implicitHeight, accidentalText.implicitHeight, suffixText.implicitHeight)
+            : prefixText.implicitHeight
+
+        Text {
+            id: prefixText
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            color: pitchLabel.color
+            font: helper.labelFont
+            text: pitchLabel.splitAccidental ? pitchLabel.text.slice(0, pitchLabel.accidentalPos) : pitchLabel.text
+        }
+        Text {
+            id: accidentalText
+            visible: pitchLabel.splitAccidental
+            anchors.left: prefixText.right
+            anchors.baseline: prefixText.baseline
+            color: pitchLabel.color
+            font: helper.accidentalFont
+            text: pitchLabel.splitAccidental ? pitchLabel.text.charAt(pitchLabel.accidentalPos) : ""
+        }
+        Text {
+            id: suffixText
+            visible: pitchLabel.splitAccidental
+            anchors.left: accidentalText.right
+            anchors.baseline: prefixText.baseline
+            color: pitchLabel.color
+            font: helper.labelFont
+            text: pitchLabel.splitAccidental ? pitchLabel.text.slice(pitchLabel.accidentalPos + 1) : ""
+        }
+    }
+
+    Component {
+        id: whiteKeyRightLabelComponent
+        Text {
+            readonly property Item keyItem: parent ? parent.ownerKeyItem : null
+            color: keyItem?.pressed ? helper.pressedTextColor
+                : keyItem?.hovered ? helper.hoveredTextColor
+                : helper.whiteKeyTextColor
+            Behavior on color {
+                ColorAnimation {
+                    duration: helper.colorAnimationDuration
+                    easing.type: Easing.OutCubic
+                }
+            }
+            font: helper.labelFont
+            text: keyItem ? SVS.musicPitch(keyItem.index).toString(helper.accidentalType) : ""
+        }
+    }
+
+    Component {
+        id: blackKeyRightLabelComponent
+        PitchLabel {
+            readonly property Item keyItem: parent ? parent.ownerKeyItem : null
+            color: keyItem?.pressed ? helper.pressedTextColor
+                : keyItem?.hovered ? helper.hoveredTextColor
+                : helper.blackKeyTextColor
+            Behavior on color {
+                ColorAnimation {
+                    duration: helper.colorAnimationDuration
+                    easing.type: Easing.OutCubic
+                }
+            }
+            text: keyItem ? SVS.musicPitch(keyItem.index).toString(helper.accidentalType) : ""
+        }
+    }
+
     ClavierManipulator {
         id: clavierManipulator
         clavierViewModel: clavier.clavierViewModel
@@ -95,85 +193,80 @@ FocusScope {
                 delegate: Item {
                     id: keyItem
                     required property int index
+                    readonly property bool blackKey: helper.isBlackKey(index)
                     x: 0
                     y: (127 - index) * helper.keyHeight
                     width: parent.width
                     height: helper.keyHeight
-                    z: helper.isBlackKey(index) ? 1 : 0
+                    z: blackKey ? 1 : 0
                     property bool pressed: false
                     property bool hovered: false
-                    property bool cursorActive: false
                     Rectangle {
                         id: keyRect
                         anchors.fill: parent
                         anchors.topMargin: helper.realisticRightMarginFactor > 0 ? helper.realisticTopMarginFactor(keyItem.index) * helper.keyHeight : 0
                         anchors.bottomMargin: helper.realisticRightMarginFactor > 0 ? helper.realisticBottomMarginFactor(keyItem.index) * helper.keyHeight : 0
-                        anchors.rightMargin: helper.realisticRightMarginFactor > 0 && helper.isBlackKey(keyItem.index) ? helper.realisticRightMarginFactor * clavier.width : 0
-                        readonly property color inactiveColor: helper.isBlackKey(keyItem.index) ? SFPalette.blackKeyColor : SFPalette.whiteKeyColor
+                        anchors.rightMargin: helper.realisticRightMarginFactor > 0 && keyItem.blackKey ? helper.realisticRightMarginFactor * clavier.width : 0
+                        readonly property color inactiveColor: keyItem.blackKey ? helper.blackKeyColor : helper.whiteKeyColor
                         color: {
                             if (keyItem.pressed) {
-                                return Theme.controlPressedColorChange.apply(Theme.accentColor)
+                                return helper.pressedKeyColor
                             }
                             if (keyItem.hovered) {
-                                return Theme.controlHoveredColorChange.apply(Theme.accentColor)
+                                return helper.hoveredKeyColor
                             }
                             return keyRect.inactiveColor
                         }
                         Behavior on color {
                             ColorAnimation {
-                                duration: Theme.colorAnimationDuration
+                                duration: helper.colorAnimationDuration
                                 easing.type: Easing.OutCubic
                             }
                         }
-                        border.color: Theme.borderColor
+                        border.color: helper.borderColor
                         border.width: 0.5
-                        topRightRadius: helper.realisticRightMarginFactor > 0 && helper.isBlackKey(keyItem.index) ? 4 : 0
-                        bottomRightRadius: helper.realisticRightMarginFactor > 0 && helper.isBlackKey(keyItem.index) ? 4 : 0
+                        topRightRadius: helper.realisticRightMarginFactor > 0 && keyItem.blackKey ? 4 : 0
+                        bottomRightRadius: helper.realisticRightMarginFactor > 0 && keyItem.blackKey ? 4 : 0
                     }
-                    component KeyLabel: Text {
-                        readonly property color inactiveColor: helper.isBlackKey(keyItem.index) ? SFPalette.blackKeyTextColor : SFPalette.whiteKeyTextColor
-                        property bool showCentText: false
-                        color: {
-                            if (keyItem.pressed) {
-                                return Theme.foregroundPressedColorChange.apply(Theme.foregroundOnAccentPrimaryColor)
-                            }
-                            if (keyItem.hovered) {
-                                return Theme.foregroundHoveredColorChange.apply(Theme.foregroundOnAccentPrimaryColor)
-                            }
-                            return inactiveColor
-                        }
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: Theme.colorAnimationDuration
-                                easing.type: Easing.OutCubic
-                            }
-                        }
-                        font: Theme.font
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: {
-                            const baseText = SVS.musicPitch(keyItem.index).toString(clavier.clavierInteractionController?.accidentalType ?? 0)
-                            if (!showCentText)
-                                return baseText
-                            const d = Math.round((helper.cursorPosition - keyItem.index) * 100)
-                            if (d === 0)
-                                return baseText
-                            return baseText + (d > 0 ? "+" : "") + d.toLocaleString()
-                        }
-                    }
-                    KeyLabel {
-                        id: leftLabel
-                        anchors.left: keyRect.left
-                        anchors.leftMargin: 4
-                        visible: keyItem.cursorActive
-                        showCentText: clavier.showCentText
-                    }
-                    KeyLabel {
-                        id: rightLabel
+                    Loader {
+                        readonly property Item ownerKeyItem: keyItem
                         anchors.right: keyRect.right
                         anchors.rightMargin: 4
-                        visible: clavier.clavierInteractionController?.labelStrategy === ClavierInteractionController.LabelAll || clavier.clavierInteractionController?.labelStrategy === ClavierInteractionController.LabelC && keyItem.index % 12 === 0
-                        showCentText: false
+                        anchors.verticalCenter: parent.verticalCenter
+                        active: helper.labelStrategy === ClavierInteractionController.LabelAll
+                            || (helper.labelStrategy === ClavierInteractionController.LabelC && keyItem.index % 12 === 0)
+                        sourceComponent: keyItem.blackKey
+                            ? blackKeyRightLabelComponent
+                            : whiteKeyRightLabelComponent
                     }
+                }
+            }
+            PitchLabel {
+                id: leftLabel
+                z: 2
+                anchors.left: parent.left
+                anchors.leftMargin: 4
+                y: helper.cursorIndex >= 0 ? (127 - helper.cursorIndex) * helper.keyHeight + (helper.keyHeight - height) / 2 : 0
+                visible: helper.cursorIndex >= 0
+                color: {
+                    if (helper.currentCursorItem?.pressed) {
+                        return helper.pressedTextColor
+                    }
+                    if (helper.currentCursorItem?.hovered) {
+                        return helper.hoveredTextColor
+                    }
+                    return helper.cursorIndex >= 0 && helper.isBlackKey(helper.cursorIndex) ? helper.blackKeyTextColor : helper.whiteKeyTextColor
+                }
+                text: {
+                    if (helper.cursorIndex < 0)
+                        return ""
+                    const baseText = SVS.musicPitch(helper.cursorIndex).toString(helper.accidentalType)
+                    if (!clavier.showCentText)
+                        return baseText
+                    const d = Math.round((helper.cursorPosition - helper.cursorIndex) * 100)
+                    if (d === 0)
+                        return baseText
+                    return baseText + (d > 0 ? "+" : "") + d.toLocaleString()
                 }
             }
         }

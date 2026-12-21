@@ -108,9 +108,7 @@ T.Control {
                     escaped = true;
                     popup.close();
                 }
-                Keys.onReturnPressed: {
-                    popup.close();
-                }
+                onAccepted: popup.close()
             }
         }
     }

@@ -73,9 +73,7 @@ T.Popup {
             }
             event.accepted = true;
         }
-        Keys.onReturnPressed: {
-            popup.close();
-        }
+        onAccepted: popup.close()
         Keys.onTabPressed: editNextRequested()
     }
 }

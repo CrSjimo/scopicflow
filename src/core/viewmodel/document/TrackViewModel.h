@@ -25,6 +25,8 @@ namespace sflow {
         Q_PROPERTY(double peakLevel READ peakLevel WRITE setPeakLevel NOTIFY peakLevelChanged)
         Q_PROPERTY(double rowHeight READ rowHeight WRITE setRowHeight NOTIFY rowHeightChanged)
         Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY colorChanged)
+        Q_PROPERTY(QColor foregroundPrimaryColor READ foregroundPrimaryColor WRITE setForegroundPrimaryColor NOTIFY foregroundPrimaryColorChanged)
+        Q_PROPERTY(QColor foregroundSecondaryColor READ foregroundSecondaryColor WRITE setForegroundSecondaryColor NOTIFY foregroundSecondaryColorChanged)
         Q_PROPERTY(bool multiChannelOutput READ multiChannelOutput WRITE setMultiChannelOutput NOTIFY multiChannelOutputChanged)
         Q_PROPERTY(bool selected READ isSelected WRITE setSelected NOTIFY selectedChanged)
         Q_PROPERTY(ItemAction itemAction READ itemAction WRITE setItemAction NOTIFY itemActionChanged)
@@ -68,6 +70,12 @@ namespace sflow {
         QColor color() const;
         void setColor(const QColor &color);
 
+        QColor foregroundPrimaryColor() const;
+        void setForegroundPrimaryColor(const QColor &color);
+
+        QColor foregroundSecondaryColor() const;
+        void setForegroundSecondaryColor(const QColor &color);
+
         bool multiChannelOutput() const;
         void setMultiChannelOutput(bool enabled);
 
@@ -102,6 +110,8 @@ namespace sflow {
         void peakLevelChanged();
         void rowHeightChanged();
         void colorChanged();
+        void foregroundPrimaryColorChanged();
+        void foregroundSecondaryColorChanged();
         void multiChannelOutputChanged();
         void selectedChanged();
         void itemActionChanged();
@@ -119,6 +129,8 @@ namespace sflow {
         double m_peakLevel;
         double m_rowHeight;
         QColor m_color;
+        QColor m_foregroundPrimaryColor;
+        QColor m_foregroundSecondaryColor;
         bool m_multiChannelOutput;
         bool m_selected;
         ItemAction m_itemAction;

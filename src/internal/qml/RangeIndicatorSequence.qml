@@ -39,7 +39,7 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.backgroundColor(rangeIndicatorSequence.ThemedItem.backgroundLevel)
+        color: SFPalette.additionalTrackBackgroundColor
     }
 
     PointerInteractionRouter {
@@ -161,7 +161,7 @@ FocusScope {
                     visible: SequenceSlicerLoader.inRange
                     readonly property int controlType: rangeIndicatorViewModel?.type ?? SVS.CT_Normal
                     color: Theme.controlColor(controlType)
-                    border.color: Theme.borderColor
+                    border.color: Theme.controlBorderColor
 
                     RowLayout {
                         anchors.left: parent.left
@@ -181,7 +181,7 @@ FocusScope {
                             rightPadding: 4
                             text: rangeIndicatorDelegate.rangeIndicatorViewModel?.content ?? ""
                             font: Theme.font
-                            color: Theme.foregroundColor(SVS.FL_Primary, rangeIndicatorDelegate.controlType !== SVS.CT_Normal)
+                            color: Theme.foregroundColor(SVS.FL_Primary, rangeIndicatorDelegate.controlType)
                             elide: Text.ElideRight
                         }
                     }

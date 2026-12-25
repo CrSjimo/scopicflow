@@ -135,7 +135,7 @@ Item {
                 ShapePath {
                     strokeWidth: 1
                     strokeColor: SFPalette.loopColor
-                    fillColor: Qt.rgba(SFPalette.loopColor.r, SFPalette.loopColor.g, SFPalette.loopColor.b, 0.5 * SFPalette.loopColor.a)
+                    fillColor: SFPalette.loopFlagFillColor
                     PathLine {
                         x: 12
                         y: 0
@@ -188,7 +188,7 @@ Item {
                 ShapePath {
                     strokeWidth: 1
                     strokeColor: SFPalette.loopColor
-                    fillColor: Qt.rgba(SFPalette.loopColor.r, SFPalette.loopColor.g, SFPalette.loopColor.b, 0.5 * SFPalette.loopColor.a)
+                    fillColor: SFPalette.loopFlagFillColor
                     startX: 12
                     startY: 0
                     PathLine {

@@ -91,7 +91,7 @@ Item {
         id: background
 
         anchors.fill: parent
-        color: Theme.backgroundPrimaryColor
+        color: SFPalette.trackListBackgroundColor
     }
     Item {
         id: viewport
@@ -566,7 +566,7 @@ Item {
                     height: index === 0 ? 2 : trackViewModel.rowHeight
 
                     Rectangle {
-                        color: Theme.borderColor
+                        color: Theme.separatorColor
                         width: parent.width
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 1.5

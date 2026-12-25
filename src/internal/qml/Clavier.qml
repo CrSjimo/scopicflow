@@ -55,11 +55,11 @@ FocusScope {
                     italic: labelFont.italic
                 })
         }
-        readonly property color pressedKeyColor: clavier.Theme.controlPressedColorChange.apply(clavier.Theme.accentColor)
-        readonly property color hoveredKeyColor: clavier.Theme.controlHoveredColorChange.apply(clavier.Theme.accentColor)
-        readonly property color pressedTextColor: clavier.Theme.foregroundPressedColorChange.apply(clavier.Theme.foregroundOnAccentPrimaryColor)
-        readonly property color hoveredTextColor: clavier.Theme.foregroundHoveredColorChange.apply(clavier.Theme.foregroundOnAccentPrimaryColor)
-        readonly property color borderColor: clavier.Theme.borderColor
+        readonly property color pressedKeyColor: clavier.Theme.controlPressedColorChange.apply(clavier.SFPalette.clavierKeyActiveColor)
+        readonly property color hoveredKeyColor: clavier.Theme.controlHoveredColorChange.apply(clavier.SFPalette.clavierKeyActiveColor)
+        readonly property color pressedTextColor: clavier.Theme.foregroundPressedColorChange.apply(clavier.Theme.accentForegroundPrimaryColor)
+        readonly property color hoveredTextColor: clavier.Theme.foregroundHoveredColorChange.apply(clavier.Theme.accentForegroundPrimaryColor)
+        readonly property color borderColor: clavier.Theme.controlBorderColor
         readonly property int colorAnimationDuration: clavier.Theme.colorAnimationDuration
         readonly property color blackKeyColor: clavier.SFPalette.blackKeyColor
         readonly property color whiteKeyColor: clavier.SFPalette.whiteKeyColor

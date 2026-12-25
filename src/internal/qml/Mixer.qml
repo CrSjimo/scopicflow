@@ -35,7 +35,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.backgroundPrimaryColor
+        color: SFPalette.mixerBackgroundColor
     }
 
     Item {
@@ -168,7 +168,7 @@ Item {
                     anchors.horizontalCenter: parent.left
                     width: 1
                     height: parent.height
-                    color: Theme.borderColor
+                    color: Theme.separatorColor
                 }
 
                 Rectangle {
@@ -176,7 +176,7 @@ Item {
                     anchors.horizontalCenter: parent.right
                     width: 1
                     height: parent.height
-                    color: Theme.borderColor
+                    color: Theme.separatorColor
                 }
 
                 trackControl.muteButton.visible: Boolean(trackViewModel.itemAction & TrackViewModel.EditMute)

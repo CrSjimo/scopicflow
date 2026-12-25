@@ -28,7 +28,7 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        color: phoneme.edited ? Theme.accentColor : Theme.foregroundPrimaryColor
+        color: phoneme.edited ? SFPalette.phonemeEditedMarkerColor : SFPalette.phonemeMarkerColor
     }
 
     Item {

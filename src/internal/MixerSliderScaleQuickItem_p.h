@@ -11,6 +11,7 @@ namespace sflow {
         Q_OBJECT
         QML_NAMED_ELEMENT(MixerSliderScale)
         Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY colorChanged)
+        Q_PROPERTY(QColor minorColor READ minorColor WRITE setMinorColor NOTIFY minorColorChanged)
         Q_PROPERTY(QFont font READ font WRITE setFont NOTIFY fontChanged)
     public:
         explicit MixerSliderScaleQuickItem(QQuickItem *parent = nullptr);
@@ -19,11 +20,15 @@ namespace sflow {
         QColor color() const;
         void setColor(const QColor &color);
 
+        QColor minorColor() const;
+        void setMinorColor(const QColor &minorColor);
+
         QFont font() const;
         void setFont(const QFont &font);
 
     Q_SIGNALS:
         void colorChanged();
+        void minorColorChanged();
         void fontChanged();
 
     protected:
@@ -32,6 +37,7 @@ namespace sflow {
 
     private:
         QColor m_color{Qt::white};
+        QColor m_minorColor;
         QFont m_font;
     };
 

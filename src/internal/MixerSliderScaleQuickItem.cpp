@@ -51,6 +51,7 @@ namespace sflow {
             qreal lastWidth{-1};
             qreal lastHeight{-1};
             QColor lastColor;
+            QColor lastMinorColor;
             QString lastFontFamily;
         };
 
@@ -72,6 +73,19 @@ namespace sflow {
         }
         m_color = color;
         Q_EMIT colorChanged();
+        update();
+    }
+
+    QColor MixerSliderScaleQuickItem::minorColor() const {
+        return m_minorColor;
+    }
+
+    void MixerSliderScaleQuickItem::setMinorColor(const QColor &minorColor) {
+        if (m_minorColor == minorColor) {
+            return;
+        }
+        m_minorColor = minorColor;
+        Q_EMIT minorColorChanged();
         update();
     }
 
@@ -116,18 +130,22 @@ namespace sflow {
         const qreal w = width();
         const qreal h = height();
         const QString fontFamily = m_font.family();
+        QColor effectiveMinorColor = m_minorColor;
+        if (!effectiveMinorColor.isValid()) {
+            effectiveMinorColor = m_color;
+            effectiveMinorColor.setAlphaF(m_color.alphaF() * 0.5);
+        }
         if (root->lastWidth == w && root->lastHeight == h &&
-            root->lastColor == m_color && root->lastFontFamily == fontFamily) {
+            root->lastColor == m_color && root->lastMinorColor == effectiveMinorColor &&
+            root->lastFontFamily == fontFamily) {
             return root;
         }
 
         root->lastWidth = w;
         root->lastHeight = h;
         root->lastColor = m_color;
+        root->lastMinorColor = effectiveMinorColor;
         root->lastFontFamily = fontFamily;
-
-        QColor minorColor = m_color;
-        minorColor.setAlphaF(m_color.alphaF() * 0.5);
 
         QFont scaleFont;
         scaleFont.setFamily(fontFamily);
@@ -142,7 +160,7 @@ namespace sflow {
             const qreal y = spec.normalizedPosition * h;
             auto *rectNode = root->tickNodes[i];
             rectNode->setRect(QRectF(w - 4.0, y, 4.0, 1.0));
-            rectNode->setColor(spec.major ? m_color : minorColor);
+            rectNode->setColor(spec.major ? m_color : effectiveMinorColor);
 
             if (spec.major) {
                 QTextLayout layout(spec.label, scaleFont);

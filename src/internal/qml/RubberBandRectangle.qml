@@ -1,9 +1,10 @@
 import QtQuick
 
 import SVSCraft.UIComponents
+import dev.sjimo.ScopicFlow
 
 Rectangle {
-    border.color: Theme.foregroundPrimaryColor
+    border.color: SFPalette.marqueeBorderColor
     border.width: 1
-    color: Qt.rgba(Theme.foregroundPrimaryColor.r, Theme.foregroundPrimaryColor.g, Theme.foregroundPrimaryColor.b, Theme.foregroundPrimaryColor.a * 0.375)
+    color: SFPalette.marqueeFillColor
 }

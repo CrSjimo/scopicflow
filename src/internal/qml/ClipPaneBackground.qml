@@ -27,7 +27,7 @@ Item {
         id: background
 
         anchors.fill: parent
-        color: SFPalette.editAreaPrimaryColor
+        color: SFPalette.arrangementBackgroundColor
     }
     PianoRollScale {
         anchors.fill: parent
@@ -60,7 +60,7 @@ Item {
                     width: parent.width
                     height: 2
                     anchors.verticalCenter: parent.top
-                    color: SFPalette.scaleTertiaryColor
+                    color: SFPalette.trackDividerColor
                 }
             }
         }

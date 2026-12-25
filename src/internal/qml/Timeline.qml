@@ -42,13 +42,15 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.backgroundColor(timeline.ThemedItem.backgroundLevel)
+        color: SFPalette.timelineBackgroundColor
     }
 
     TimelineScale {
         id: timelineScale
         anchors.fill: parent
-        color: Theme.foregroundColor(timeline.ThemedItem.foregroundLevel)
+        color: SFPalette.timelineTextColor
+        majorTickColor: SFPalette.timelineMajorTickColor
+        minorTickColor: SFPalette.timelineMinorTickColor
         font: Theme.font
         timeLayoutViewModel: timeline.timeLayoutViewModel
         timeViewModel: timeline.timeViewModel
@@ -229,7 +231,7 @@ FocusScope {
             y: 0
             width: 0
             height: parent.height
-            color: Qt.rgba(timelineScale.color.r, timelineScale.color.g, timelineScale.color.b, 0.5 * timelineScale.color.a)
+            color: SFPalette.timelineZoomSelectionColor
         }
     }
 

@@ -98,7 +98,7 @@ T.Control {
                 validator: editLabel.validator
 
                 background: Rectangle {
-                    border.color: Theme.accentColor
+                    border.color: Theme.focusBorderColor
                     border.width: 1
                     color: Theme.textFieldColor
                     radius: 2

@@ -52,17 +52,9 @@ namespace sflow {
         constexpr qreal AdditionalTextVerticalPadding = 4.0;
         constexpr qreal EdgeHitMaximumWidth = 8.0;
         constexpr qreal EdgeHitWidthFraction = 1.0 / 3.0;
-        constexpr qreal TransparentFillOpacity = 0.25;
-        constexpr qreal ThumbnailFillOpacity = 0.5;
-        constexpr qreal TransparentTextOpacity = 0.75;
         constexpr qsizetype NodePoolCapacity = 256;
         constexpr int ResidentTrimDelay = 75;
         constexpr qreal Pi = 3.14159265358979323846;
-
-        QColor multiplyAlpha(QColor color, qreal factor) {
-            color.setAlphaF(std::clamp(color.alphaF() * factor, 0.0, 1.0));
-            return color;
-        }
 
         QSizeF measureSingleLineText(const QString &text, const QFont &font) {
             QTextLayout layout(text, font);
@@ -650,16 +642,15 @@ namespace sflow {
                         continue;
                     auto *visual = m_noteNodes.nodeFor(record->model);
 
-                    qreal fillOpacity = 1.0;
+                    QColor noteFillColor = record->selected ? d->selectedFillColor : d->fillColor;
                     if (d->transparentDisplay)
-                        fillOpacity *= TransparentFillOpacity;
+                        noteFillColor = d->transparentColorChange.apply(noteFillColor);
                     if (d->thumbnailDisplay)
-                        fillOpacity *= ThumbnailFillOpacity;
-                    const QColor noteFillColor = record->selected ? d->selectedFillColor : d->fillColor;
+                        noteFillColor = d->thumbnailColorChange.apply(noteFillColor);
                     const QColor borderColor = record->selected ? d->selectedBorderColor : d->fillColor;
                     const QColor overlappedBorderColor = record->overlapped ? d->overlappedBorderColor : QColor(Qt::transparent);
                     const QColor textColor = d->transparentDisplay
-                        ? multiplyAlpha(d->textColor, TransparentTextOpacity)
+                        ? d->transparentTextColorChange.apply(d->textColor)
                         : d->textColor;
                     NoteVisualState state {
                         .record = *record,
@@ -667,7 +658,7 @@ namespace sflow {
                         .positionY = (127 - record->key) * clavierPixelDensity,
                         .noteWidth = record->length * timePixelDensity,
                         .noteHeight = clavierPixelDensity,
-                        .fillColor = multiplyAlpha(noteFillColor, fillOpacity),
+                        .fillColor = noteFillColor,
                         .borderColor = borderColor,
                         .overlappedBorderColor = overlappedBorderColor,
                         .textColor = textColor,
@@ -1406,6 +1397,48 @@ namespace sflow {
         d->highlightedAdditionalTextColor = highlightedAdditionalTextColor;
         update();
         Q_EMIT highlightedAdditionalTextColorChanged();
+    }
+
+    SVS::ColorChange NoteEditLayerQuickItem::transparentColorChange() const {
+        Q_D(const NoteEditLayerQuickItem);
+        return d->transparentColorChange;
+    }
+
+    void NoteEditLayerQuickItem::setTransparentColorChange(const SVS::ColorChange &transparentColorChange) {
+        Q_D(NoteEditLayerQuickItem);
+        if (d->transparentColorChange == transparentColorChange)
+            return;
+        d->transparentColorChange = transparentColorChange;
+        update();
+        Q_EMIT transparentColorChangeChanged();
+    }
+
+    SVS::ColorChange NoteEditLayerQuickItem::transparentTextColorChange() const {
+        Q_D(const NoteEditLayerQuickItem);
+        return d->transparentTextColorChange;
+    }
+
+    void NoteEditLayerQuickItem::setTransparentTextColorChange(const SVS::ColorChange &transparentTextColorChange) {
+        Q_D(NoteEditLayerQuickItem);
+        if (d->transparentTextColorChange == transparentTextColorChange)
+            return;
+        d->transparentTextColorChange = transparentTextColorChange;
+        update();
+        Q_EMIT transparentTextColorChangeChanged();
+    }
+
+    SVS::ColorChange NoteEditLayerQuickItem::thumbnailColorChange() const {
+        Q_D(const NoteEditLayerQuickItem);
+        return d->thumbnailColorChange;
+    }
+
+    void NoteEditLayerQuickItem::setThumbnailColorChange(const SVS::ColorChange &thumbnailColorChange) {
+        Q_D(NoteEditLayerQuickItem);
+        if (d->thumbnailColorChange == thumbnailColorChange)
+            return;
+        d->thumbnailColorChange = thumbnailColorChange;
+        update();
+        Q_EMIT thumbnailColorChangeChanged();
     }
 
     QFont NoteEditLayerQuickItem::font() const {

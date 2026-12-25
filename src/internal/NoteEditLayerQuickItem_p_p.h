@@ -99,6 +99,9 @@ namespace sflow {
         QColor textColor;
         QColor additionalTextColor;
         QColor highlightedAdditionalTextColor;
+        SVS::ColorChange transparentColorChange{SVS::AlphaColorFilter{0.25}};
+        SVS::ColorChange transparentTextColorChange{SVS::AlphaColorFilter{0.75}};
+        SVS::ColorChange thumbnailColorChange{SVS::AlphaColorFilter{0.5}};
         QFont font;
         bool active = true;
         bool transparentDisplay = false;

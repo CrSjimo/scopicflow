@@ -54,12 +54,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.backgroundColor(timeline.ThemedItem.backgroundLevel)
+        color: SFPalette.timelineBackgroundColor
     }
 
     AbsoluteTimelineScale {
         anchors.fill: parent
-        color: Theme.foregroundColor(timeline.ThemedItem.foregroundLevel)
+        color: SFPalette.timelineTextColor
+        majorTickColor: SFPalette.timelineMajorTickColor
+        minorTickColor: SFPalette.timelineMinorTickColor
         font: Theme.font
         timeLayoutViewModel: timeline.timeLayoutViewModel
         timeViewModel: timeline.timeViewModel

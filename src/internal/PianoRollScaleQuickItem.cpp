@@ -235,12 +235,17 @@ namespace sflow {
             for (int i = 0; i < d->xList.size(); i++) {
                 const auto &[x, type] = d->xList.at(i);
                 auto color = type == PianoRollScaleQuickItemPrivate::Bar ? barScaleColor : type == PianoRollScaleQuickItemPrivate::Beat ? beatScaleColor : segmentScaleColor;
+                const QRgb premul = qPremultiply(color.rgba());
+                const auto r = static_cast<unsigned char>(qRed(premul));
+                const auto g = static_cast<unsigned char>(qGreen(premul));
+                const auto b = static_cast<unsigned char>(qBlue(premul));
+                const auto a = static_cast<unsigned char>(qAlpha(premul));
                 auto y1 = i % 2 ? 0 : height();
                 auto y2 = i % 2 ? height() : 0;
-                barScaleGeometry->vertexDataAsColoredPoint2D()[i * 4].set(x - 0.5f, y1, color.red(), color.green(), color.blue(), color.alpha());
-                barScaleGeometry->vertexDataAsColoredPoint2D()[i * 4 + 1].set(x + 0.5f, y1, color.red(), color.green(), color.blue(), color.alpha());
-                barScaleGeometry->vertexDataAsColoredPoint2D()[i * 4 + 2].set(x - 0.5f, y2, color.red(), color.green(), color.blue(), color.alpha());
-                barScaleGeometry->vertexDataAsColoredPoint2D()[i * 4 + 3].set(x + 0.5f, y2, color.red(), color.green(), color.blue(), color.alpha());
+                barScaleGeometry->vertexDataAsColoredPoint2D()[i * 4].set(x - 0.5f, y1, r, g, b, a);
+                barScaleGeometry->vertexDataAsColoredPoint2D()[i * 4 + 1].set(x + 0.5f, y1, r, g, b, a);
+                barScaleGeometry->vertexDataAsColoredPoint2D()[i * 4 + 2].set(x - 0.5f, y2, r, g, b, a);
+                barScaleGeometry->vertexDataAsColoredPoint2D()[i * 4 + 3].set(x + 0.5f, y2, r, g, b, a);
             }
             barScaleNode->setGeometry(barScaleGeometry);
             barScaleNode->setFlag(QSGNode::OwnsGeometry);

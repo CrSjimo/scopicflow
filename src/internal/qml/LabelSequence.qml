@@ -90,7 +90,7 @@ FocusScope {
         id: background
 
         anchors.fill: parent
-        color: Theme.backgroundColor(labelSequence.ThemedItem.backgroundLevel)
+        color: SFPalette.additionalTrackBackgroundColor
     }
     RubberBandDragHandler {
         id: rubberBandDragHandler

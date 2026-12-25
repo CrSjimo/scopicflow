@@ -24,6 +24,10 @@ FocusScope {
     property double headerMargin: 0
     property Component thumbnailComponent: null
     property color color
+    property color foregroundPrimaryColor: Theme.accentForegroundPrimaryColor
+    property color foregroundSecondaryColor: Theme.accentForegroundSecondaryColor
+    readonly property color effectiveForegroundPrimaryColor: clip.mute ? Theme.accentForegroundPrimaryColor : clip.foregroundPrimaryColor
+    readonly property color effectiveForegroundSecondaryColor: clip.mute ? Theme.accentForegroundSecondaryColor : clip.foregroundSecondaryColor
     required property SelectionController selectionController
 
     property QtObject clipViewModel: SequenceSlicerLoader.viewModel
@@ -52,7 +56,7 @@ FocusScope {
         readonly property color thumbnailColor: SFPalette.clipThumbnailColorChange.apply(clip.mute ? SFPalette.clipMuteColor : clip.color)
         color: clip.selected ? SFPalette.clipSelectedColorChange.apply(thumbnailColor) : thumbnailColor
         border.width: 2
-        border.color: clip.selected ? Theme.foregroundPrimaryColor : clip.overlapped ? Theme.warningColor : clip.color ?? Qt.rgba(0, 0, 0, 0)
+        border.color: clip.selected ? SFPalette.clipSelectedBorderColor : clip.overlapped ? SFPalette.clipOverlappedBorderColor : clip.color ?? Qt.rgba(0, 0, 0, 0)
         radius: 4
     }
 
@@ -79,14 +83,14 @@ FocusScope {
                 source: clip.iconSource
                 sourceSize.width: 16
                 sourceSize.height: 16
-                color: Theme.foregroundOnAccentPrimaryColor
+                color: clip.effectiveForegroundPrimaryColor
             }
             Text {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.fillWidth: true
                 text: clip.name
                 font: Theme.font
-                color: Theme.foregroundOnAccentPrimaryColor
+                color: clip.effectiveForegroundPrimaryColor
                 elide: Text.ElideRight
             }
             Rectangle {
@@ -97,15 +101,15 @@ FocusScope {
                 height: 8
                 radius: 4
                 visible: clip.current
-                border.color: clip.editScopeFocused ? Theme.foregroundOnAccentPrimaryColor : currentIndicator.color
-                color: clip.editScopeFocused ? Theme.accentColor : Theme.foregroundOnAccentSecondaryColor
+                border.color: clip.editScopeFocused ? clip.effectiveForegroundPrimaryColor : currentIndicator.color
+                color: clip.editScopeFocused ? Theme.accentColor : clip.effectiveForegroundSecondaryColor
             }
             Shape {
                 visible: clip.editing
                 ShapePath {
-                    strokeColor: Theme.foregroundOnAccentPrimaryColor
+                    strokeColor: clip.effectiveForegroundPrimaryColor
                     strokeWidth: clip.editScopeFocused ? 1 : 0
-                    fillColor: clip.editScopeFocused ? Theme.accentColor : Theme.foregroundOnAccentSecondaryColor
+                    fillColor: clip.editScopeFocused ? Theme.accentColor : clip.effectiveForegroundSecondaryColor
                     fillRule: ShapePath.WindingFill
                     // ic_fluent_edit_12_filled
                     PathSvg { path: "M 7.736 1.56 C 8.48379 0.812483 9.69598 0.812706 10.4435 1.5605 C 11.191 2.30829 11.1908 3.52048 10.443 4.268 L 10.209 4.502 L 7.502 1.795 L 7.736 1.56 M 6.795 2.502 L 1.65 7.646 C 1.58055 7.71576 1.53324 7.80447 1.514 7.901 L 1.01 10.401 C 0.976604 10.5651 1.02759 10.735 1.1458 10.8537 C 1.26402 10.9723 1.43378 11.0238 1.598 10.991 L 4.102 10.491 C 4.19865 10.4715 4.28737 10.4238 4.357 10.354 L 9.502 5.209 L 6.795 2.502 " }

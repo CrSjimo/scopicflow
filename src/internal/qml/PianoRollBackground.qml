@@ -99,7 +99,7 @@ Item {
                 y: (3 - index % 2 + index * 6) * helper.keyHeight - 0.5
                 width: pianoRollBackground.width
                 height: 1
-                color: SFPalette.scaleSecondaryColor
+                color: SFPalette.pianoRollOctaveLineColor
             }
         }
     }

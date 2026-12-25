@@ -39,7 +39,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: mixerDelegate.trackViewModel.selected ? SFPalette.itemSelectedColorChange.apply(Theme.backgroundTertiaryColor) : Theme.backgroundTertiaryColor
+        color: mixerDelegate.trackViewModel.selected ? SFPalette.itemSelectedColorChange.apply(SFPalette.mixerItemBackgroundColor) : SFPalette.mixerItemBackgroundColor
 
         Behavior on color {
             ColorAnimation {
@@ -104,7 +104,7 @@ Item {
             Layout.bottomMargin: 8
             Layout.fillWidth: true
             Layout.topMargin: 8
-            color: Theme.borderColor
+            color: Theme.separatorColor
             height: 1
         }
         Item {
@@ -222,7 +222,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             Layout.topMargin: 8
-            color: Theme.borderColor
+            color: Theme.separatorColor
             height: 1
         }
         ColumnLayout {
@@ -317,7 +317,7 @@ Item {
         topPadding: 8
 
         background: Rectangle {
-            color: Theme.borderColor
+            color: Theme.controlBorderColor
             height: control.availableHeight
             radius: 1
             width: 2
@@ -333,11 +333,12 @@ Item {
                 anchors.topMargin: 16
                 width: 32
                 color: Theme.foregroundPrimaryColor
+                minorColor: SFPalette.mixerMinorTickColor
                 font: Theme.font
             }
         }
         handle: SliderHandle {
-            border.color: Theme.borderColor
+            border.color: Theme.controlBorderColor
             border.width: 1
             color: !control.enabled ? Theme.controlDisabledColorChange.apply(Theme.buttonColor) : control.pressed ? Theme.controlPressedColorChange.apply(Theme.buttonColor) : control.hovered ? Theme.controlHoveredColorChange.apply(Theme.buttonColor) : Theme.buttonColor
             controlItem: control

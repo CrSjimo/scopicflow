@@ -27,6 +27,15 @@ FocusScope {
     property Item verticalViewport: null
     property int freeEditPointerPosition: 0
     property double freeEditPointerValue: 0.0
+    property color curveColor: SFPalette.parameterCurveColor
+    property color dimmedCurveColor: SFPalette.parameterDimmedCurveColor
+    property color accentColor: Theme.accentColor
+    property color fillColor: SFPalette.parameterFillColorChange.apply(accentColor)
+    property color dimmedFillColor: SFPalette.parameterDimmedFillColorChange.apply(dimmedCurveColor)
+    property color referenceColor: SFPalette.parameterBaselineColor
+    property color selectedAnchorColor: SFPalette.parameterSelectedAnchorBorderColor
+    property color selectionFillColor: SFPalette.parameterSelectionFillColorChange.apply(accentColor)
+    property color selectionBorderColor: accentColor
     readonly property alias pointerTimePosition: helper.pointerTimePosition
     readonly property alias pointerTransformedValue: helper.pointerTransformedValue
 
@@ -88,13 +97,13 @@ FocusScope {
                                             ?? ParameterEditorInteractionController.CurveDashed
         editLayer: helper.editLayer
 
-        curveColor: Theme.foregroundPrimaryColor
-        dimmedCurveColor: Theme.foregroundSecondaryColor
-        fillColor: Qt.rgba(Theme.accentColor.r, Theme.accentColor.g, Theme.accentColor.b, Theme.accentColor.a * 0.25)
-        dimmedFillColor: Qt.rgba(Theme.foregroundSecondaryColor.r, Theme.foregroundSecondaryColor.g, Theme.foregroundSecondaryColor.b, Theme.foregroundSecondaryColor.a * 0.1875)
-        accentColor: Theme.accentColor
-        referenceColor: SFPalette.scaleSecondaryColor
-        selectedAnchorColor: Theme.foregroundPrimaryColor
+        curveColor: parameterEditor.curveColor
+        dimmedCurveColor: parameterEditor.dimmedCurveColor
+        fillColor: parameterEditor.fillColor
+        dimmedFillColor: parameterEditor.dimmedFillColor
+        accentColor: parameterEditor.accentColor
+        referenceColor: parameterEditor.referenceColor
+        selectedAnchorColor: parameterEditor.selectedAnchorColor
     }
 
     Rectangle {
@@ -106,8 +115,8 @@ FocusScope {
             - (parameterEditor.freeParameterSelectionViewModel?.start ?? 0))
             * (parameterEditor.timeLayoutViewModel?.pixelDensity ?? 0)
         height: parent.height
-        color: Qt.rgba(Theme.accentColor.r, Theme.accentColor.g, Theme.accentColor.b, Theme.accentColor.a * 0.1875)
-        border.color: Theme.accentColor
+        color: parameterEditor.selectionFillColor
+        border.color: parameterEditor.selectionBorderColor
         border.width: 1
         z: 1
     }

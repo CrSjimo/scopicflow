@@ -238,7 +238,33 @@ namespace sflow {
         }
         d->color = foregroundColor;
         update();
-        emit colorChanged();
+        Q_EMIT colorChanged();
+    }
+    QColor TimelineScaleQuickItem::majorTickColor() const {
+        Q_D(const TimelineScaleQuickItem);
+        return d->majorTickColor;
+    }
+    void TimelineScaleQuickItem::setMajorTickColor(const QColor &color) {
+        Q_D(TimelineScaleQuickItem);
+        if (d->majorTickColor == color) {
+            return;
+        }
+        d->majorTickColor = color;
+        update();
+        Q_EMIT majorTickColorChanged();
+    }
+    QColor TimelineScaleQuickItem::minorTickColor() const {
+        Q_D(const TimelineScaleQuickItem);
+        return d->minorTickColor;
+    }
+    void TimelineScaleQuickItem::setMinorTickColor(const QColor &color) {
+        Q_D(TimelineScaleQuickItem);
+        if (d->minorTickColor == color) {
+            return;
+        }
+        d->minorTickColor = color;
+        update();
+        Q_EMIT minorTickColorChanged();
     }
     QFont TimelineScaleQuickItem::font() const {
         Q_D(const TimelineScaleQuickItem);
@@ -294,14 +320,19 @@ namespace sflow {
                 lineContainer->setFlag(QSGNode::OwnedByParent);
                 node->appendChildNode(lineContainer);
             } else {
-                auto *lineNode = new QSGGeometryNode;
-                lineNode->setFlag(QSGNode::OwnedByParent);
-                auto *material = new QSGFlatColorMaterial;
-                lineNode->setMaterial(material);
-                lineNode->setFlag(QSGNode::OwnsMaterial);
-                lineNode->setGeometry(new QSGGeometry(QSGGeometry::defaultAttributes_Point2D(), 2));
-                lineNode->setFlag(QSGNode::OwnsGeometry);
-                node->appendChildNode(lineNode);
+                for (int i = 0; i < 2; ++i) {
+                    auto *lineNode = new QSGGeometryNode;
+                    lineNode->setFlag(QSGNode::OwnedByParent);
+                    auto *material = new QSGFlatColorMaterial;
+                    lineNode->setMaterial(material);
+                    lineNode->setFlag(QSGNode::OwnsMaterial);
+                    auto *geometry = new QSGGeometry(QSGGeometry::defaultAttributes_Point2D(), 0);
+                    geometry->setDrawingMode(QSGGeometry::DrawLines);
+                    geometry->setLineWidth(1);
+                    lineNode->setGeometry(geometry);
+                    lineNode->setFlag(QSGNode::OwnsGeometry);
+                    node->appendChildNode(lineNode);
+                }
             }
         } else {
             scaleNode = static_cast<ScaleSGNode *>(node->childAtIndex(0));
@@ -353,34 +384,48 @@ namespace sflow {
             desiredTextNodes.append(textNode);
         }
         synchronizeChildOrder(scaleNode, desiredTextNodes);
+        const QColor resolvedMajorColor = d->majorTickColor.isValid() ? d->majorTickColor : d->color;
+        const QColor resolvedMinorColor = d->minorTickColor.isValid() ? d->minorTickColor : resolvedMajorColor;
         if (software) {
             auto *lineContainer = node->childAtIndex(1);
             ensureRectangleNodeCount(lineContainer, xList.size(), window());
             for (int i = 0; i < xList.size(); ++i) {
                 const auto &[x, isEmphasized] = xList.at(i);
                 const qreal top = isEmphasized ? 8 : 16;
+                const QColor &tickColor = isEmphasized ? resolvedMajorColor : resolvedMinorColor;
                 auto *lineNode = static_cast<QSGRectangleNode *>(lineContainer->childAtIndex(i));
                 const QRectF rect(x - 0.5, top, 1, std::max<qreal>(0, height() - top));
                 if (lineNode->rect() != rect) {
                     lineNode->setRect(rect);
                 }
-                if (lineNode->color() != d->color) {
-                    lineNode->setColor(d->color);
+                if (lineNode->color() != tickColor) {
+                    lineNode->setColor(tickColor);
                 }
             }
         } else {
-            auto *lineNode = static_cast<QSGGeometryNode *>(node->childAtIndex(1));
-            auto *material = static_cast<QSGFlatColorMaterial *>(lineNode->material());
-            auto lineGeometry = new QSGGeometry(QSGGeometry::defaultAttributes_Point2D(), xList.size() * 2);
-            lineGeometry->setDrawingMode(QSGGeometry::DrawLines);
-            lineGeometry->setLineWidth(1);
-            for (int i = 0; i < xList.size(); i++) {
-                const auto &[x, isEmphasized] = xList[i];
-                lineGeometry->vertexDataAsPoint2D()[i * 2].set(x, height());
-                lineGeometry->vertexDataAsPoint2D()[i * 2 + 1].set(x, isEmphasized ? 8 : 16);
+            QList<float> majorXs;
+            QList<float> minorXs;
+            for (const auto &[x, isEmphasized] : xList) {
+                if (isEmphasized) {
+                    majorXs.append(x);
+                } else {
+                    minorXs.append(x);
+                }
             }
-            lineNode->setGeometry(lineGeometry);
-            material->setColor(d->color);
+            const auto updateLineNode = [this](QSGGeometryNode *lineNode, const QList<float> &xs, float top, const QColor &tickColor) {
+                auto *material = static_cast<QSGFlatColorMaterial *>(lineNode->material());
+                auto *geometry = lineNode->geometry();
+                geometry->allocate(xs.size() * 2);
+                auto *vertices = geometry->vertexDataAsPoint2D();
+                for (int i = 0; i < xs.size(); ++i) {
+                    vertices[i * 2].set(xs.at(i), height());
+                    vertices[i * 2 + 1].set(xs.at(i), top);
+                }
+                material->setColor(tickColor);
+                lineNode->markDirty(QSGNode::DirtyGeometry | QSGNode::DirtyMaterial);
+            };
+            updateLineNode(static_cast<QSGGeometryNode *>(node->childAtIndex(1)), majorXs, 8, resolvedMajorColor);
+            updateLineNode(static_cast<QSGGeometryNode *>(node->childAtIndex(2)), minorXs, 16, resolvedMinorColor);
         }
         return node;
 

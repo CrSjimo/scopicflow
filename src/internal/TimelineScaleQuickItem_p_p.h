@@ -41,6 +41,8 @@ namespace sflow {
         QPointer<const SVS::MusicTimeline> timeline;
 
         QColor color;
+        QColor majorTickColor;
+        QColor minorTickColor;
         QFont font;
 
         void updateTimeline();

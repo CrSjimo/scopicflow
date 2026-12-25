@@ -231,6 +231,8 @@ FocusScope {
                         clipPaneDelegate.height: clipEditLayer.trackListViewModel?.items[clipPaneDelegate.clipViewModel?.trackIndex ?? 0]?.rowHeight ?? 0
                         clipPaneDelegate.headerMargin: ((clipEditLayer.timeViewModel?.start ?? 0) - (clipPaneDelegate.clipViewModel?.position ?? 0)) * (clipEditLayer.timeLayoutViewModel?.pixelDensity ?? 0)
                         clipPaneDelegate.color: clipEditLayer.trackListViewModel?.items[clipPaneDelegate.clipViewModel?.trackIndex ?? 0]?.color ?? Qt.rgba(0, 0, 0, 0)
+                        clipPaneDelegate.foregroundPrimaryColor: clipEditLayer.trackListViewModel?.items[clipPaneDelegate.clipViewModel?.trackIndex ?? 0]?.foregroundPrimaryColor ?? Theme.accentForegroundPrimaryColor
+                        clipPaneDelegate.foregroundSecondaryColor: clipEditLayer.trackListViewModel?.items[clipPaneDelegate.clipViewModel?.trackIndex ?? 0]?.foregroundSecondaryColor ?? Theme.accentForegroundSecondaryColor
                         when: clipPaneDelegate.SequenceSlicerLoader.inRange
                     }
                     RubberBandItemConnections {

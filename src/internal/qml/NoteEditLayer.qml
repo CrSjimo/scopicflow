@@ -272,7 +272,9 @@ FocusScope {
                 id: canvasContainer
                 anchors.fill: parent
 
-                readonly property color noteFillColor: noteEditLayer.trackListViewModel?.items[noteEditLayer.clipViewModel?.trackIndex ?? 0]?.color ?? Theme.accentColor
+                readonly property TrackViewModel noteTrackViewModel: noteEditLayer.trackListViewModel?.items[noteEditLayer.clipViewModel?.trackIndex ?? 0] ?? null
+                readonly property color noteFillColor: noteTrackViewModel?.color ?? Theme.accentColor
+                readonly property color noteTextColor: noteTrackViewModel?.foregroundPrimaryColor ?? Theme.accentForegroundPrimaryColor
 
                 NoteEditLayerItem {
                     id: noteCanvas
@@ -287,11 +289,14 @@ FocusScope {
                     rubberBandSelector: rubberBandSelector
                     fillColor: canvasContainer.noteFillColor
                     selectedFillColor: SFPalette.noteSelectedColorChange.apply(canvasContainer.noteFillColor)
-                    selectedBorderColor: Theme.foregroundPrimaryColor
-                    overlappedBorderColor: (noteEditLayer.noteEditLayerInteractionController?.warnOfOverlappingNotes ?? true) ? Theme.warningColor : "transparent"
-                    textColor: Theme.foregroundOnAccentPrimaryColor
-                    additionalTextColor: Theme.foregroundSecondaryColor
+                    selectedBorderColor: SFPalette.noteSelectedBorderColor
+                    overlappedBorderColor: (noteEditLayer.noteEditLayerInteractionController?.warnOfOverlappingNotes ?? true) ? SFPalette.noteOverlappedBorderColor : "transparent"
+                    textColor: canvasContainer.noteTextColor
+                    additionalTextColor: SFPalette.noteSecondaryTextColor
                     highlightedAdditionalTextColor: canvasContainer.noteFillColor
+                    transparentColorChange: SFPalette.noteTransparentColorChange
+                    transparentTextColorChange: SFPalette.noteTransparentTextColorChange
+                    thumbnailColorChange: SFPalette.noteOverlayTrackColorChange
                     font: Theme.font
                     active: noteEditLayer.active
                     transparentDisplay: noteEditLayer.transparentDisplay

@@ -30,9 +30,9 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        border.color: label.current ? label.editScopeFocused ? Theme.accentColor : Theme.foregroundSecondaryColor : Theme.borderColor
+        border.color: label.current ? label.editScopeFocused ? Theme.accentColor : Theme.foregroundSecondaryColor : Theme.controlBorderColor
         border.width: 1
-        color: label.selected ? SFPalette.itemSelectedColorChange.apply(Theme.backgroundTertiaryColor) : Theme.backgroundTertiaryColor
+        color: label.selected ? SFPalette.itemSelectedColorChange.apply(SFPalette.labelBackgroundColor) : SFPalette.labelBackgroundColor
         radius: 2
 
         Behavior on border.color {

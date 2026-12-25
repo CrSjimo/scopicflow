@@ -45,11 +45,11 @@ FocusScope {
         timeViewModel: dynamicMixingEditor.timeViewModel
         timeLayoutViewModel: dynamicMixingEditor.timeLayoutViewModel
         colors: helper.effectiveColors
-        boundaryLineColor: Theme.foregroundPrimaryColor
-        anchorLineColor: Theme.foregroundSecondaryColor
-        selectedAnchorLineColor: Theme.accentColor
-        handleColor: Theme.accentColor
-        selectedHandleBorderColor: Theme.foregroundOnAccentPrimaryColor
+        boundaryLineColor: SFPalette.dynamicMixingBoundaryLineColor
+        anchorLineColor: SFPalette.dynamicMixingAnchorLineColor
+        selectedAnchorLineColor: SFPalette.dynamicMixingSelectedAnchorColor
+        handleColor: SFPalette.dynamicMixingSelectedAnchorColor
+        selectedHandleBorderColor: Theme.accentForegroundPrimaryColor
     }
 
     RubberBandRectangle {

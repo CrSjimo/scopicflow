@@ -47,7 +47,7 @@ Item {
         id: background
         anchors.fill: parent
         clip: true
-        color: track.trackViewModel.selected ? SFPalette.itemSelectedColorChange.apply(Theme.backgroundTertiaryColor) : Theme.backgroundTertiaryColor
+        color: track.trackViewModel.selected ? SFPalette.itemSelectedColorChange.apply(SFPalette.trackListItemBackgroundColor) : SFPalette.trackListItemBackgroundColor
 
         Behavior on color {
             ColorAnimation {

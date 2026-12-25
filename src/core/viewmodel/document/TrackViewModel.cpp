@@ -8,7 +8,8 @@ namespace sflow {
         : QObject(parent), m_mute(false), m_solo(false), m_gain(0.0), m_pan(0.0),
           m_leftLevel(std::numeric_limits<double>::lowest()), m_rightLevel(std::numeric_limits<double>::lowest()),
           m_leftClipping(false), m_rightClipping(false), m_peakLevel(std::numeric_limits<double>::lowest()),
-          m_rowHeight(80.0), m_color(Qt::transparent), m_multiChannelOutput(true),
+          m_rowHeight(80.0), m_color(Qt::transparent), m_foregroundPrimaryColor(0xfcfcfc),
+          m_foregroundSecondaryColor(QColor::fromRgba(0xa0fcfcfc)), m_multiChannelOutput(true),
           m_selected(false), m_itemAction(EditMute | EditSolo | EditName | EditGain | EditPan | AdjustHeight) {
     }
 
@@ -143,6 +144,28 @@ namespace sflow {
         if (m_color != color) {
             m_color = color;
             Q_EMIT colorChanged();
+        }
+    }
+
+    QColor TrackViewModel::foregroundPrimaryColor() const {
+        return m_foregroundPrimaryColor;
+    }
+
+    void TrackViewModel::setForegroundPrimaryColor(const QColor &color) {
+        if (m_foregroundPrimaryColor != color) {
+            m_foregroundPrimaryColor = color;
+            Q_EMIT foregroundPrimaryColorChanged();
+        }
+    }
+
+    QColor TrackViewModel::foregroundSecondaryColor() const {
+        return m_foregroundSecondaryColor;
+    }
+
+    void TrackViewModel::setForegroundSecondaryColor(const QColor &color) {
+        if (m_foregroundSecondaryColor != color) {
+            m_foregroundSecondaryColor = color;
+            Q_EMIT foregroundSecondaryColorChanged();
         }
     }
 

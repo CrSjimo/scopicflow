@@ -8,6 +8,8 @@
 #include <QScopedPointer>
 #include <qqmlintegration.h>
 
+#include <SVSCraftGui/ColorChange.h>
+
 #include <ScopicFlowInternal/private/PointerInteractionTypes_p.h>
 
 namespace sflow {
@@ -38,6 +40,9 @@ namespace sflow {
         Q_PROPERTY(QColor textColor READ textColor WRITE setTextColor NOTIFY textColorChanged)
         Q_PROPERTY(QColor additionalTextColor READ additionalTextColor WRITE setAdditionalTextColor NOTIFY additionalTextColorChanged)
         Q_PROPERTY(QColor highlightedAdditionalTextColor READ highlightedAdditionalTextColor WRITE setHighlightedAdditionalTextColor NOTIFY highlightedAdditionalTextColorChanged)
+        Q_PROPERTY(SVS::ColorChange transparentColorChange READ transparentColorChange WRITE setTransparentColorChange NOTIFY transparentColorChangeChanged)
+        Q_PROPERTY(SVS::ColorChange transparentTextColorChange READ transparentTextColorChange WRITE setTransparentTextColorChange NOTIFY transparentTextColorChangeChanged)
+        Q_PROPERTY(SVS::ColorChange thumbnailColorChange READ thumbnailColorChange WRITE setThumbnailColorChange NOTIFY thumbnailColorChangeChanged)
         Q_PROPERTY(QFont font READ font WRITE setFont NOTIFY fontChanged)
         Q_PROPERTY(bool active READ isActive WRITE setActive NOTIFY activeChanged)
         Q_PROPERTY(bool transparentDisplay READ isTransparentDisplay WRITE setTransparentDisplay NOTIFY transparentDisplayChanged)
@@ -99,6 +104,15 @@ namespace sflow {
         QColor highlightedAdditionalTextColor() const;
         void setHighlightedAdditionalTextColor(const QColor &highlightedAdditionalTextColor);
 
+        SVS::ColorChange transparentColorChange() const;
+        void setTransparentColorChange(const SVS::ColorChange &transparentColorChange);
+
+        SVS::ColorChange transparentTextColorChange() const;
+        void setTransparentTextColorChange(const SVS::ColorChange &transparentTextColorChange);
+
+        SVS::ColorChange thumbnailColorChange() const;
+        void setThumbnailColorChange(const SVS::ColorChange &thumbnailColorChange);
+
         QFont font() const;
         void setFont(const QFont &font);
 
@@ -153,6 +167,9 @@ namespace sflow {
         void textColorChanged();
         void additionalTextColorChanged();
         void highlightedAdditionalTextColorChanged();
+        void transparentColorChangeChanged();
+        void transparentTextColorChangeChanged();
+        void thumbnailColorChangeChanged();
         void fontChanged();
         void activeChanged();
         void transparentDisplayChanged();

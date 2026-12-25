@@ -52,14 +52,14 @@ Item {
                         x: boundary.startX - 0.5
                         width: 1
                         height: parent.height
-                        color: Theme.foregroundSecondaryColor
+                        color: SFPalette.sequenceBoundaryColor
                     }
                     Rectangle {
                         visible: boundary.endX > boundary.startX
                         x: boundary.endX - 0.5
                         width: 1
                         height: parent.height
-                        color: Theme.foregroundSecondaryColor
+                        color: SFPalette.sequenceBoundaryColor
                     }
                 }
             }
